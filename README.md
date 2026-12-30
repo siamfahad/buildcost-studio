@@ -28,3 +28,6 @@ Create a furnished room template or empty room. Set room measurements in centime
 
 ## Boundaries
 The app is local-first; it has no cloud account, database or recurring AI API. Project data stays in the current browser unless exported. The 3D model is dimensional and approximate rather than a photorealistic or product-specific IKEA catalog. Rooms are rectangular with one window and one doorway, and collision checks do not cover door swing or installation tolerances. The cut list assumes 18 mm panels and estimates sheets by area; it is not optimized nesting, CNC data, or a fabrication specification. Default prices are illustrative, not live supplier prices. Currency changes denomination but does not perform FX conversion.
+
+### MillForge manufacturing integration
+Cabinetry now exports versioned `.bcs` room/workspace files (millimeters; no quote/contact information) to [MillForge CAM](https://millforge-cam.vercel.app/). Import the resulting `.mfr` to compare calculated sheet counts and part quantities with the estimate. Source signatures flag stale inputs; quote totals are never overwritten. All files are local and no database is required.
