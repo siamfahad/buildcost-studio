@@ -1,0 +1,11 @@
+'use client'
+import {ReactNode,useState,useEffect} from 'react'
+import {ArrowRight} from 'lucide-react'
+import Link from 'next/link'
+export function Card({title,subtitle,action,children,className=''}:{title?:string;subtitle?:string;action?:ReactNode;children:ReactNode;className?:string}){return <section className={'card '+className}>{(title||action)&&<div className="card-head"><div>{title&&<h2>{title}</h2>}{subtitle&&<p>{subtitle}</p>}</div>{action}</div>}{children}</section>}
+export function Num({label,value,onChange,min=0,max=100000,step=1,unit}:{label:string;value:number;onChange:(v:number)=>void;min?:number;max?:number;step?:number;unit?:string}){const [draft,setDraft]=useState(String(value));useEffect(()=>setDraft(String(value)),[value]);return <label className="field"><span>{label}</span><div className="input-wrap"><input aria-label={label} type="number" value={draft} min={min} max={max} step={step} onChange={e=>{setDraft(e.target.value);const n=Number(e.target.value);if(e.target.value!==''&&Number.isFinite(n)&&n>=min&&n<=max)onChange(step===1?Math.round(n):n)}} onBlur={()=>setDraft(String(value))}/>{unit&&<span>{unit}</span>}</div></label>}
+export function Field({label,value,onChange,placeholder='',type='text',maxLength=100}:{label:string;value:string;onChange:(v:string)=>void;placeholder?:string;type?:string;maxLength?:number}){return <label className="field"><span>{label}</span><input type={type} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder} maxLength={maxLength}/></label>}
+export function Toggle({label,checked,onChange}:{label:string;checked:boolean;onChange:(v:boolean)=>void}){return <label className="toggle"><span>{label}</span><input type="checkbox" checked={checked} onChange={e=>onChange(e.target.checked)}/></label>}
+export function Metric({label,value,note,icon}:{label:string;value:string|number;note:string;icon:ReactNode}){return <div className="metric"><div className="metric-top"><span>{label}</span><span className="metric-icon">{icon}</span></div><strong>{value}</strong><small>{note}</small></div>}
+export function Go({href,children}:{href:string;children:ReactNode}){return <Link className="btn primary" href={href}>{children}<ArrowRight size={16}/></Link>}
+export function Empty({children}:{children:ReactNode}){return <div className="empty">{children}</div>}
