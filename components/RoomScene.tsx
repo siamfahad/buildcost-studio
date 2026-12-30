@@ -1,9 +1,10 @@
 'use client'
-import {useEffect,useMemo,useRef,Component,ReactNode} from 'react'
+import {useEffect,useMemo,useRef,useState,Component,ReactNode} from 'react'
 import {Canvas,useThree,useFrame} from '@react-three/fiber'
 import * as THREE from 'three'
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
 import {Room,RoomItem,isCabinet} from '../lib/model'
+import SoftwareScene from './SoftwareScene'
 type Props={room:Room;items:RoomItem[];selected:string|null;onSelect:(id:string)=>void;open:boolean;reset:number;capture:React.MutableRefObject<(()=>void)|null>}
 const m=(v:number)=>v/100
 function Box({size,at,color,roughness=.72,map}:{size:[number,number,number];at:[number,number,number];color:string;roughness?:number;map?:THREE.Texture}){
@@ -47,5 +48,11 @@ function Scene({room,items,selected,onSelect,open,reset,capture}:Props){
  <mesh rotation={[-Math.PI/2,0,0]} position={[w/2,-.115,d/2]} receiveShadow><planeGeometry args={[80,80]}/><meshStandardMaterial color="#e9e7e1"/></mesh>
  </>
 }
-class SceneBoundary extends Component<{children:ReactNode},{error:boolean}>{state={error:false};static getDerivedStateFromError(){return {error:true}}render(){return this.state.error?<div className="scene-fallback"><strong>3D rendering unavailable</strong><p>Use the measured 2D plan below. Enable WebGL to preview the interactive model.</p></div>:this.props.children}}
-export default function RoomScene(props:Props){return <SceneBoundary><Canvas shadows gl={{antialias:true,preserveDrawingBuffer:true}} dpr={[1,1.6]} camera={{position:[6,5,7],fov:42,near:.05,far:100}} fallback={<div className="scene-fallback">WebGL unavailable. Use the 2D plan.</div>}><Scene {...props}/></Canvas></SceneBoundary>}
+class SceneBoundary extends Component<{children:ReactNode;fallback:ReactNode},{error:boolean}>{state={error:false};static getDerivedStateFromError(){return {error:true}}render(){return this.state.error?this.props.fallback:this.props.children}}
+export default function RoomScene(props:Props){
+ const [supported,setSupported]=useState<boolean|null>(null)
+ useEffect(()=>{try{const canvas=document.createElement('canvas');const context=canvas.getContext('webgl2');setSupported(!!context);context?.getExtension('WEBGL_lose_context')?.loseContext()}catch{setSupported(false)}},[])
+ if(supported===null)return <div className="scene-fallback">Preparing geometry…</div>
+ if(!supported)return <SoftwareScene {...props}/>
+ return <SceneBoundary fallback={<SoftwareScene {...props}/>}><Canvas shadows gl={{antialias:true,preserveDrawingBuffer:true}} dpr={[1,1.6]} camera={{position:[6,5,7],fov:42,near:.05,far:100}} fallback={<SoftwareScene {...props}/>}><Scene {...props}/></Canvas></SceneBoundary>
+}
