@@ -1,4 +1,6 @@
 # BuildCost Studio
+
+**Live demo:** [buildcost-planner.vercel.app](https://buildcost-planner.vercel.app)
 A measurement-driven renovation planning workspace. Create rooms, configure furniture with exact dimensions, interact with a generated 3D scene and scaled 2D plan, and calculate cabinet costs from the same data model.
 
 ## Technical highlights
